@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Lobby - {{ code }}</title>
+  <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+  <script src="{{ url_for('static', filename='client.js') }}"></script>
+</head>
+<body>
+  <h1>Lobby - Game Code: {{ code }}</h1>
+  <p>Leader: {{ game['leader'] }}</p>
+  <h2>Players</h2>
+  <ul id="players">
+    {% for p in game['players'] %}
+      <li>{{ p }}</li>
+    {% endfor %}
+  </ul>
+
+  {% if session['player_name'] == game['leader'] %}
+    <button id="startBtn">Start Game</button>
+  {% endif %}
+
+  <script>
+	
+    const code = "{{ code }}";
+
+    socket.emit("join_game", { code: code, name: "{{ session['player_name'] }}" });
+
+    socket.on("player_joined", (data) => {
+      let li = document.createElement("li");
+      li.textContent = data.name;
+      document.getElementById("players").appendChild(li);
+    });
+
+    const startBtn = document.getElementById("startBtn");
+    if (startBtn) {
+      startBtn.addEventListener("click", () => {
+        socket.emit("start_game", { code: code });
+      });
+    }
+
+    socket.on("game_started", () => {
+      window.location.href = "/play/" + code;
+    });
+  </script>
+</body>
+</html>

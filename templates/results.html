@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Results</title>
+  <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+</head>
+<body>
+  <h1>Round Results</h1>
+  <ul id="scores"></ul>
+
+  <script>
+    const socket = io();
+    const code = "{{ code }}";
+
+    socket.emit("join_game", { code: code, name: "{{ session['player_name'] }}" });
+
+    socket.on("update_scores", (data) => {
+      const list = document.getElementById("scores");
+      list.innerHTML = "";
+      for (let [player, info] of Object.entries(data.players)) {
+        const li = document.createElement("li");
+        li.textContent = player + ": " + info.score;
+        list.appendChild(li);
+      }
+    });
+
+    socket.on("next_round", () => {
+      window.location.href = "/play/" + code;
+    });
+
+    socket.on("game_over", () => {
+      document.body.innerHTML += "<h2>Game Over!</h2>";
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Play Round</title>
+  <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+  <script src="{{ url_for('static', filename='client.js') }}"></script>
+</head>
+<body>
+  <h1>Round in Progress</h1>
+  <h2 id="question">Waiting for question...</h2>
+
+  <form id="answerForm">
+    <label for="answer">Your Answer:</label>
+    <input type="text" id="answer" required>
+    <button type="submit">Submit</button>
+  </form>
+
+  <div id="waiting" style="display:none;">
+    <p>Waiting for other players...</p>
+  </div>
+
+  <script>
+	
+    const code = "{{ code }}";
+    const player = "{{ session['player_name'] }}";
+
+    socket.emit("join_game", { code: code, name: player });
+
+    socket.on("new_question", (data) => {
+      document.getElementById("question").textContent = data.question;
+    });
+
+    document.getElementById("answerForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const ans = document.getElementById("answer").value;
+      socket.emit("submit_answer", { code: code, name: player, answer: ans });
+      document.getElementById("answerForm").style.display = "none";
+      document.getElementById("waiting").style.display = "block";
+    });
+
+    socket.on("voting_phase", () => {
+      window.location.href = "/vote/" + code;
+    });
+  </script>
+</body>
+</html>

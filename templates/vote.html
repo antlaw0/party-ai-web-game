@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Vote</title>
+  <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+</head>
+<body>
+  <h1>Vote for Your Favorite Answer</h1>
+  <ul id="answers"></ul>
+
+  <script>
+    const socket = io();
+    const code = "{{ code }}";
+    const player = "{{ session['player_name'] }}";
+
+    socket.emit("join_game", { code: code, name: player });
+
+    socket.on("show_answers", (data) => {
+      const list = document.getElementById("answers");
+      list.innerHTML = "";
+      data.answers.forEach((ans) => {
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.textContent = ans;
+        btn.onclick = () => {
+          socket.emit("submit_vote", { code: code, name: player, vote: ans });
+          list.innerHTML = "<p>Thanks for voting!</p>";
+        };
+        li.appendChild(btn);
+        list.appendChild(li);
+      });
+    });
+
+    socket.on("round_results", () => {
+      window.location.href = "/results/" + code;
+    });
+  </script>
+</body>
+</html>
